@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NightOps — Speed Calculator</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        :root {
+            --bg: #080d18;
+            --panel: #111a2b;
+            --panel2: #0d1524;
+            --accent: #35b8f4;
+            --green: #37d6a0;
+            --text: #e8f0fb;
+            --muted: #8c9bb3;
+            --border: #26364c;
+        }
+        body {
+            background: radial-gradient(ellipse at top, #10243b 0%, var(--bg) 55%);
+            min-height: 100vh; margin: 0; padding: 24px;
+            display: flex; align-items: center; justify-content: center; color: var(--text);
+        }
+        .app { width: 100%; max-width: 760px; }
+        .topbar {
+            display:flex; align-items:center; justify-content:space-between; gap:16px;
+            margin-bottom: 22px; padding: 0 4px;
+        }
+        .brand { display:flex; align-items:center; gap:12px; }
+        .brand-icon {
+            width:48px; height:48px; display:grid; place-items:center;
+            border:1px solid #28638c; border-radius:14px;
+            background:linear-gradient(145deg,#153653,#102137);
+            box-shadow:0 0 25px #1686c322;
+        }
+        .brand-name { font-weight:850; font-size:22px; letter-spacing:-.7px; color:#fff; }
+        .brand-name span { color:var(--accent); }
+        .brand-sub { color:var(--muted); font-size:10px; letter-spacing:2px; margin-top:2px; }
+        .status {
+            display:flex; align-items:center; gap:8px; border:1px solid #25445a;
+            background:#0d1a29; border-radius:999px; padding:8px 12px;
+            color:#9bb1c8; font-size:11px; font-weight:700; letter-spacing:1px;
+        }
+        .lamp { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px #37d6a088; }
+        .card {
+            background:linear-gradient(160deg,rgba(17,26,43,.98),rgba(12,19,32,.98));
+            border:1px solid var(--border); border-radius:24px;
+            box-shadow:0 24px 60px #0005, 0 1px 0 #ffffff08 inset;
+            padding:clamp(20px,4vw,34px);
+        }
+        .heading { margin-bottom:26px; }
+        .eyebrow { color:var(--accent); font-size:11px; letter-spacing:2px; font-weight:800; margin-bottom:8px; }
+        h1 { margin:0; font-size:clamp(24px,4vw,32px); line-height:1.2; letter-spacing:-.8px; color:#f2f7ff; }
+        .description { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.5; }
+        .fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+        .field { min-width:0; }
+        label {
+            display:block; color:#9fb3cb; font-size:11px; font-weight:800;
+            letter-spacing:1.2px; text-transform:uppercase; margin:0 0 9px 2px;
+        }
+        .input-wrapper { position:relative; display:flex; align-items:center; }
+        input {
+            width:100%; min-width:0; border:1px solid #2a3a52; border-radius:14px;
+            background:#080f1c; color:#f4f8ff; outline:none;
+            padding:16px 58px 16px 15px; font-size:clamp(19px,3vw,24px);
+            font-weight:650; font-variant-numeric:tabular-nums;
+            transition:border-color .18s, box-shadow .18s, background .18s;
+        }
+        input:focus { border-color:var(--accent); background:#0b1524; box-shadow:0 0 0 3px #35b8f420,0 0 18px #35b8f410; }
+        .unit {
+            position:absolute; right:12px; color:#7791ac; font-size:12px; font-weight:700;
+            pointer-events:none; background:#152235; border:1px solid #26364c;
+            padding:5px 7px; border-radius:8px;
+        }
+        .formula {
+            display:flex; align-items:center; gap:12px; margin-top:24px;
+            padding:14px 16px; border:1px solid #24364b; border-radius:14px;
+            background:#0a1321; color:#91a5bd; font-size:13px; line-height:1.5;
+        }
+        .formula-icon { color:var(--accent); font-size:17px; }
+        .formula code { color:#c8eaff; background:#12253a; border-radius:7px; padding:3px 7px; font-weight:700; }
+        .footer { display:flex; justify-content:space-between; gap:12px; margin-top:18px; color:#62758e; font-size:11px; letter-spacing:.8px; }
+        @media(max-width:600px) {
+            body { padding:16px; align-items:flex-start; }
+            .topbar { margin:8px 2px 18px; }
+            .brand-icon { width:42px; height:42px; border-radius:12px; }
+            .brand-name { font-size:20px; }
+            .status { padding:7px 9px; font-size:10px; }
+            .fields { grid-template-columns:1fr; gap:13px; }
+            input { padding:14px 58px 14px 14px; }
+            .card { border-radius:20px; }
+            .footer { flex-direction:column; gap:5px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon"></div>
+                <div>
+                    <div class="brand-name">Night<span>Ops</span></div>
+                    <div class="brand-sub">SYSTEM TOOLS</div>
+                </div>
+            </div>
+            <div class="status"><span class="lamp"></span> CALCULATOR READY</div>
+        </header>
+        <section class="card">
+            <div class="heading">
+                <div class="eyebrow">MATH / MOTION</div>
+                <h1>Скорость · расстояние · время</h1>
+                <p class="description">Изменяй любое значение — остальные пересчитаются автоматически.</p>
+            </div>
+            <div class="fields">
+                <div class="field">
+                    <label for="speed">Скорость</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="speed" value="60" step="any" min="0" placeholder="0">
+                        <span class="unit">км/ч</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="distance">Расстояние</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="distance" value="120" step="any" min="0" placeholder="0">
+                        <span class="unit">км</span>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="time">Время в пути</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="time" value="2 ч" placeholder="0">
+                        <span class="unit" id="timeUnit">ч</span>
+                    </div>
+                </div>
+            </div>
+            <div class="formula">
+                <span class="formula-icon">↗</span>
+                <div><code>v × t = s</code> &nbsp; Время автоматически отображается в минутах или часах.</div>
+            </div>
+        </section>
+        <footer class="footer">
+            <span>NIGHTOPS / SPEED CALCULATOR</span>
+            <span>LOCAL · NO DATA SENT</span>
+        </footer>
+    </main>
+    <script>
+        (function() {
+            const speedInput = document.getElementById('speed');
+            const distanceInput = document.getElementById('distance');
+            const timeInput = document.getElementById('time');
+            const timeUnit = document.getElementById('timeUnit');
+
+            let isUpdating = false;
+
+            // Парсинг числа из поля (учитывает запятую)
+            function parseNum(str) {
+                if (!str) return NaN;
+                const cleaned = str.replace(',', '.').trim();
+                if (cleaned === '') return NaN;
+                const n = Number(cleaned);
+                return isNaN(n) ? NaN : n;
+            }
+
+            // Парсинг времени (принимает "90", "90 мин", "1.5", "1.5 ч", "1.5ч", "2 ч 30 мин")
+            function parseTime(str) {
+                if (!str) return NaN;
+                const s = str.toLowerCase().replace(',', '.').trim();
+
+                // Формат "X ч Y мин" или "Xч Yмин"
+                const hm = s.match(/^([\d.]+)\s*ч\s*([\d.]+)\s*мин$/);
+                if (hm) {
+                    const h = Number(hm[1]);
+                    const m = Number(hm[2]);
+                    if (isNaN(h) || isNaN(m)) return NaN;
+                    return h * 60 + m;
+                }
+
+                // Только часы: "1.5 ч", "1.5ч", "2 h"
+                const hOnly = s.match(/^([\d.]+)\s*(ч|h)$/);
+                if (hOnly) {
+                    const h = Number(hOnly[1]);
+                    return isNaN(h) ? NaN : h * 60;
+                }
+
+                // Только минуты: "90 мин", "90м", "90 min"
+                const mOnly = s.match(/^([\d.]+)\s*(мин|m|min|м)$/);
+                if (mOnly) {
+                    const m = Number(mOnly[1]);
+                    return isNaN(m) ? NaN : m;
+                }
+
+                // Просто число — считаем минутами
+                const plain = Number(s);
+                return isNaN(plain) ? NaN : plain;
+            }
+
+            // Форматирование времени в минутах в красивую строку
+            function formatTime(minutes) {
+                if (!isFinite(minutes) || minutes < 0) return '';
+                // Округляем до целых минут для отображения
+                const totalMin = Math.round(minutes);
+
+                if (totalMin < 60) {
+                    return totalMin + ' мин';
+                }
+
+                const h = Math.floor(totalMin / 60);
+                const m = totalMin % 60;
+
+                if (m === 0) {
+                    return h + ' ч';
+                }
+                return h + ' ч ' + m + ' мин';
+            }
+
+            // Обновление поля времени (и его единицы)
+            function setTimeField(minutes) {
+                if (isNaN(minutes) || !isFinite(minutes)) return;
+                const totalMin = Math.round(minutes);
+                timeInput.value = formatTime(totalMin);
+                // Подпись единицы скрыта, т.к. она встроена в текст поля
+                timeUnit.style.display = 'none';
+            }
+
+            // Вычисление времени из скорости и расстояния
+            function updateTimeFromSpeedAndDistance() {
+                const speed = parseNum(speedInput.value);
+                const distance = parseNum(distanceInput.value);
+                if (!isNaN(speed) && !isNaN(distance) && speed > 0) {
+                    const timeMin = (distance / speed) * 60;
+                    if (isFinite(timeMin)) {
+                        isUpdating = true;
+                        setTimeField(timeMin);
+                        isUpdating = false;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Вычисление расстояния из скорости и времени
+            function updateDistanceFromSpeedAndTime() {
+                const speed = parseNum(speedInput.value);
+                const timeMin = parseTime(timeInput.value);
+                if (!isNaN(speed) && !isNaN(timeMin) && speed > 0) {
+                    const distance = speed * (timeMin / 60);
+                    if (isFinite(distance)) {
+                        isUpdating = true;
+                        distanceInput.value = Math.round(distance * 1000) / 1000;
+                        isUpdating = false;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Вычисление скорости из расстояния и времени
+            function updateSpeedFromDistanceAndTime() {
+                const distance = parseNum(distanceInput.value);
+                const timeMin = parseTime(timeInput.value);
+                if (!isNaN(distance) && !isNaN(timeMin) && timeMin > 0) {
+                    const speed = distance / (timeMin / 60);
+                    if (isFinite(speed)) {
+                        isUpdating = true;
+                        speedInput.value = Math.round(speed * 1000) / 1000;
+                        isUpdating = false;
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Обработчики
+            speedInput.addEventListener('input', function() {
+                if (isUpdating) return;
+                const speed = parseNum(speedInput.value);
+                if (isNaN(speed) || speed <= 0) return;
+
+                const distance = parseNum(distanceInput.value);
+                if (!isNaN(distance)) {
+                    updateTimeFromSpeedAndDistance();
+                } else {
+                    const timeMin = parseTime(timeInput.value);
+                    if (!isNaN(timeMin)) {
+                        updateDistanceFromSpeedAndTime();
+                    }
+                }
+            });
+
+            distanceInput.addEventListener('input', function() {
+                if (isUpdating) return;
+                const distance = parseNum(distanceInput.value);
+                if (isNaN(distance)) return;
+
+                const speed = parseNum(speedInput.value);
+                if (!isNaN(speed) && speed > 0) {
+                    updateTimeFromSpeedAndDistance();
+                } else {
+                    const timeMin = parseTime(timeInput.value);
+                    if (!isNaN(timeMin) && timeMin > 0) {
+                        updateSpeedFromDistanceAndTime();
+                    }
+                }
+            });
+
+            timeInput.addEventListener('input', function() {
+                if (isUpdating) return;
+                const timeMin = parseTime(timeInput.value);
+                if (isNaN(timeMin)) return;
+
+                const speed = parseNum(speedInput.value);
+                if (!isNaN(speed) && speed > 0) {
+                    updateDistanceFromSpeedAndTime();
+                } else {
+                    const distance = parseNum(distanceInput.value);
+                    if (!isNaN(distance) && timeMin > 0) {
+                        updateSpeedFromDistanceAndTime();
+                    }
+                }
+            });
+
+            // Инициализация: при загрузке подсчитать/отформатировать время корректно
+            window.addEventListener('DOMContentLoaded', function() {
+                timeUnit.style.display = 'none';
+                // Если данные согласованы (60 км/ч, 120 км => 2 ч), просто отформатируем
+                const speed = parseNum(speedInput.value);
+                const distance = parseNum(distanceInput.value);
+                if (!isNaN(speed) && !isNaN(distance) && speed > 0) {
+                    const timeMin = (distance / speed) * 60;
+                    setTimeField(timeMin);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
