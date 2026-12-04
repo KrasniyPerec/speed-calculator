@@ -91,7 +91,28 @@
             .card { border-radius:20px; }
             .footer { flex-direction:column; gap:5px; }
         }
-    </style>
+    
+        .theme-toggle { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; padding:0; border-radius:14px; border:1px solid #28638c; background:linear-gradient(145deg,#153653,#102137); color:#f8d76a; box-shadow:0 0 22px #1686c322; }
+        .theme-toggle svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .theme-toggle:hover { transform:translateY(-1px); border-color:var(--accent); }
+        body, .card, input, .unit, .formula, .theme-toggle { transition:background .25s,color .25s,border-color .25s,box-shadow .25s; }
+        html[data-theme="light"] { --bg:#eef5fb; --panel:#ffffff; --panel2:#f4f8fc; --text:#1b2c42; --muted:#667b93; --border:#d2dfeb; }
+        html[data-theme="light"] body { background:radial-gradient(ellipse at top,#ffffff 0%,var(--bg) 62%); }
+        html[data-theme="light"] .brand-name, html[data-theme="light"] h1 { color:#172a42; }
+        html[data-theme="light"] .brand-icon { background:linear-gradient(145deg,#dceefa,#f8fbff); border-color:#c3d9e9; box-shadow:0 0 25px #1686c315; }
+        html[data-theme="light"] .status { background:#f7fbff; border-color:#d5e3ee; color:#5f7891; }
+        html[data-theme="light"] .card { background:linear-gradient(160deg,#ffffff,#f6faff); box-shadow:0 18px 48px #365b7d18,0 1px 0 #ffffff inset; }
+        html[data-theme="light"] label { color:#60768f; }
+        html[data-theme="light"] input { background:#ffffff; color:#1b2c42; border-color:#d2dfeb; }
+        html[data-theme="light"] input:focus { background:#fafdff; }
+        html[data-theme="light"] .unit { background:#edf5fb; border-color:#d2dfeb; color:#607d99; }
+        html[data-theme="light"] .formula { background:#f2f7fc; border-color:#d6e3ee; color:#60768f; }
+        html[data-theme="light"] .formula code { background:#e4f2fc; color:#176a9b; }
+        html[data-theme="light"] .theme-toggle { background:linear-gradient(145deg,#fff8dc,#fffdf3); border-color:#e8dba9; color:#d19a15; box-shadow:0 0 20px #d8ad3218; }
+        html[data-theme="light"] .footer { color:#8094a9; }
+        @media(max-width:600px) { .theme-toggle { width:42px;height:42px;flex-basis:42px;border-radius:12px; } }
+        
+</style>
 </head>
 <body>
     <main class="app">
@@ -104,6 +125,7 @@
                 </div>
             </div>
             <div class="status"><span class="lamp"></span> CALCULATOR READY</div>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button>
         </header>
         <section class="card">
             <div class="heading">
@@ -333,5 +355,29 @@
             });
         })();
     </script>
+
+<script>
+(function() {
+  const root = document.documentElement;
+  const button = document.getElementById('themeToggle');
+  if (!button) return;
+  const storageKey = 'nightops-speed-theme-v1';
+  const sunIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>`;
+  const moonIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/><path d="M16.5 3.5v3M15 5h3M20 8v2M19 9h2"/></svg>`;
+  function setTheme(theme, save) {
+    root.setAttribute('data-theme', theme);
+    const isDark = theme === 'dark';
+    button.innerHTML = isDark ? sunIcon : moonIcon;
+    button.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+    button.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
+    if (save) { try { localStorage.setItem(storageKey, theme); } catch(e) {} }
+  }
+  let saved = null;
+  try { saved = localStorage.getItem(storageKey); } catch(e) {}
+  const preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  setTheme(saved === 'light' || saved === 'dark' ? saved : preferred, false);
+  button.addEventListener('click', function() { setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
+})();
+</script>
 </body>
 </html>
