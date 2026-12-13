@@ -80,6 +80,41 @@
         .formula-icon { color:var(--accent); font-size:17px; }
         .formula code { color:#c8eaff; background:#12253a; border-radius:7px; padding:3px 7px; font-weight:700; }
         .footer { display:flex; justify-content:space-between; gap:12px; margin-top:18px; color:#62758e; font-size:11px; letter-spacing:.8px; }
+
+        /* NightOps actual weather widget */
+        .topbar-right {
+            display:flex; align-items:center; justify-content:flex-end;
+            gap:10px; flex-wrap:wrap;
+        }
+        .weather-widget {
+            display:flex; align-items:center; gap:10px;
+            min-width:190px; padding:9px 12px;
+            border:1px solid #25445a; border-radius:14px;
+            background:linear-gradient(145deg,#102338,#0b1727);
+            box-shadow:0 0 20px #1686c310;
+        }
+        .weather-icon { font-size:25px; line-height:1; }
+        .weather-main { min-width:0; }
+        .weather-temp {
+            color:#f2f7ff; font-size:20px; line-height:1.05;
+            font-weight:800; font-variant-numeric:tabular-nums;
+        }
+        .weather-condition {
+            color:#9bb1c8; font-size:10px; margin-top:4px;
+            max-width:145px; overflow:hidden; text-overflow:ellipsis;
+            white-space:nowrap;
+        }
+        .weather-meta {
+            color:#7188a2; font-size:9px; margin-top:3px;
+            white-space:nowrap;
+        }
+        .weather-widget.loading .weather-temp { color:#8c9bb3; }
+        @media(max-width:600px) {
+            .topbar { align-items:flex-start; flex-wrap:wrap; }
+            .topbar-right { width:100%; justify-content:space-between; }
+            .weather-widget { min-width:0; flex:1; }
+        }
+
         @media(max-width:600px) {
             body { padding:16px; align-items:flex-start; }
             .topbar { margin:8px 2px 18px; }
@@ -91,28 +126,7 @@
             .card { border-radius:20px; }
             .footer { flex-direction:column; gap:5px; }
         }
-    
-        .theme-toggle { width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; padding:0; border-radius:14px; border:1px solid #28638c; background:linear-gradient(145deg,#153653,#102137); color:#f8d76a; box-shadow:0 0 22px #1686c322; }
-        .theme-toggle svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-        .theme-toggle:hover { transform:translateY(-1px); border-color:var(--accent); }
-        body, .card, input, .unit, .formula, .theme-toggle { transition:background .25s,color .25s,border-color .25s,box-shadow .25s; }
-        html[data-theme="light"] { --bg:#eef5fb; --panel:#ffffff; --panel2:#f4f8fc; --text:#1b2c42; --muted:#667b93; --border:#d2dfeb; }
-        html[data-theme="light"] body { background:radial-gradient(ellipse at top,#ffffff 0%,var(--bg) 62%); }
-        html[data-theme="light"] .brand-name, html[data-theme="light"] h1 { color:#172a42; }
-        html[data-theme="light"] .brand-icon { background:linear-gradient(145deg,#dceefa,#f8fbff); border-color:#c3d9e9; box-shadow:0 0 25px #1686c315; }
-        html[data-theme="light"] .status { background:#f7fbff; border-color:#d5e3ee; color:#5f7891; }
-        html[data-theme="light"] .card { background:linear-gradient(160deg,#ffffff,#f6faff); box-shadow:0 18px 48px #365b7d18,0 1px 0 #ffffff inset; }
-        html[data-theme="light"] label { color:#60768f; }
-        html[data-theme="light"] input { background:#ffffff; color:#1b2c42; border-color:#d2dfeb; }
-        html[data-theme="light"] input:focus { background:#fafdff; }
-        html[data-theme="light"] .unit { background:#edf5fb; border-color:#d2dfeb; color:#607d99; }
-        html[data-theme="light"] .formula { background:#f2f7fc; border-color:#d6e3ee; color:#60768f; }
-        html[data-theme="light"] .formula code { background:#e4f2fc; color:#176a9b; }
-        html[data-theme="light"] .theme-toggle { background:linear-gradient(145deg,#fff8dc,#fffdf3); border-color:#e8dba9; color:#d19a15; box-shadow:0 0 20px #d8ad3218; }
-        html[data-theme="light"] .footer { color:#8094a9; }
-        @media(max-width:600px) { .theme-toggle { width:42px;height:42px;flex-basis:42px;border-radius:12px; } }
-        
-</style>
+    </style>
 </head>
 <body>
     <main class="app">
@@ -124,8 +138,17 @@
                     <div class="brand-sub">SYSTEM TOOLS</div>
                 </div>
             </div>
-            <div class="status"><span class="lamp"></span> CALCULATOR READY</div>
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></button>
+            <div class="topbar-right">
+                <div class="weather-widget loading" id="weatherWidget" aria-live="polite">
+                    <div class="weather-icon" id="weatherIcon">🌡️</div>
+                    <div class="weather-main">
+                        <div class="weather-temp" id="weatherTemp">--°</div>
+                        <div class="weather-condition" id="weatherCondition">Загрузка погоды…</div>
+                        <div class="weather-meta" id="weatherMeta">Санкт-Петербург · Meteoinfo</div>
+                    </div>
+                </div>
+                <div class="status"><span class="lamp"></span> CALCULATOR READY</div>
+            </div>
         </header>
         <section class="card">
             <div class="heading">
@@ -356,28 +379,64 @@
         })();
     </script>
 
-<script>
-(function() {
-  const root = document.documentElement;
-  const button = document.getElementById('themeToggle');
-  if (!button) return;
-  const storageKey = 'nightops-speed-theme-v1';
-  const sunIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>`;
-  const moonIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"/><path d="M16.5 3.5v3M15 5h3M20 8v2M19 9h2"/></svg>`;
-  function setTheme(theme, save) {
-    root.setAttribute('data-theme', theme);
-    const isDark = theme === 'dark';
-    button.innerHTML = isDark ? sunIcon : moonIcon;
-    button.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
-    button.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
-    if (save) { try { localStorage.setItem(storageKey, theme); } catch(e) {} }
-  }
-  let saved = null;
-  try { saved = localStorage.getItem(storageKey); } catch(e) {}
-  const preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  setTheme(saved === 'light' || saved === 'dark' ? saved : preferred, false);
-  button.addEventListener('click', function() { setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); });
-})();
-</script>
+    <script>
+        // NightOps weather: reads actual observations published by Meteoinfo.
+        (function() {
+            const widget = document.getElementById('weatherWidget');
+            if (!widget) return;
+
+            const iconEl = document.getElementById('weatherIcon');
+            const tempEl = document.getElementById('weatherTemp');
+            const conditionEl = document.getElementById('weatherCondition');
+            const metaEl = document.getElementById('weatherMeta');
+
+            function showUnavailable() {
+                widget.classList.remove('loading');
+                iconEl.textContent = '—';
+                tempEl.textContent = '--°';
+                conditionEl.textContent = 'Данные недоступны';
+                metaEl.textContent = 'Санкт-Петербург · Meteoinfo';
+            }
+
+            function formatObservation(value) {
+                if (!value) return 'время неизвестно';
+                return 'Наблюдение: ' + value;
+            }
+
+            fetch('./weather.json', { cache: 'no-store' })
+                .then(function(response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (typeof data.temperature_c !== 'number' ||
+                        typeof data.wind_speed_ms !== 'number') {
+                        throw new Error('Invalid weather data');
+                    }
+
+                    widget.classList.remove('loading');
+                    iconEl.textContent = data.icon || '🌡️';
+                    tempEl.textContent =
+                        (data.temperature_c > 0 ? '+' : '') +
+                        data.temperature_c.toLocaleString('ru-RU', {
+                            maximumFractionDigits: 1
+                        }) + '°';
+
+                    conditionEl.textContent = data.condition || 'Погодные условия';
+                    metaEl.textContent =
+                        'Ветер ' + data.wind_speed_ms.toLocaleString('ru-RU', {
+                            maximumFractionDigits: 1
+                        }) + ' м/с · ' + formatObservation(data.observation_time);
+
+                    widget.title = 'Источник: Meteoinfo · Получено: ' +
+                        (data.fetched_at_utc || 'время неизвестно');
+                })
+                .catch(function(error) {
+                    console.warn('NightOps weather unavailable:', error);
+                    showUnavailable();
+                });
+        })();
+    </script>
+
 </body>
 </html>
