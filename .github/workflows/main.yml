@@ -1,0 +1,70 @@
+
+name: Meteoinfo connection test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-meteoinfo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Meteoinfo actual weather page
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request, urlopen
+          from html.parser import HTMLParser
+          import sys
+
+          URL = "https://meteoinfo.ru/pogoda/russia/leningrad-region/sankt-peterburg"
+
+          class TextExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+
+              def handle_data(self, data):
+                  text = data.strip()
+                  if text:
+                      self.parts.append(text)
+
+          print("Connecting to Meteoinfo...")
+
+          request = Request(
+              URL,
+              headers={"User-Agent": "Mozilla/5.0 NightOpsWeatherCheck/1.0"}
+          )
+
+          try:
+              with urlopen(request, timeout=30) as response:
+                  html = response.read().decode("utf-8", errors="replace")
+                  print("HTTP status:", response.status)
+                  print("Downloaded:", len(html), "bytes")
+
+              parser = TextExtractor()
+              parser.feed(html)
+              text = " | ".join(parser.parts)
+
+              fields = [
+                  "Температура воздуха",
+                  "Средняя скорость ветра",
+              ]
+
+              for field in fields:
+                  pos = text.find(field)
+                  if pos == -1:
+                      print("NOT FOUND:", field)
+                      sys.exit(1)
+
+                  print("\nFOUND:", field)
+                  print(text[pos:pos + 220])
+
+              print("\nSUCCESS: Meteoinfo page is accessible and fields are present.")
+
+          except Exception as error:
+              print("ERROR:", repr(error))
+              sys.exit(1)
+          PY
