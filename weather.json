@@ -1,7 +1,7 @@
 {
-  "temperature": 1.8,
-  "wind": 2.0,
+  "temperature": 2.0,
+  "wind": 1.0,
   "observation": null,
   "source": "Meteoinfo",
-  "updated": "2026-12-20T15:44:46.956262+00:00"
+  "updated": "2026-12-20T17:01:25.257335+00:00"
 }
